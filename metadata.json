@@ -1,0 +1,10 @@
+{
+  "name": "ASTRA AI 6",
+  "description": "One Interface. Every Intelligence. Advanced multi-provider AI workspace with unified ProviderAdapter streaming, Smart Router, WebGPU AI Lab, and Ollama Local AI.",
+  "requestFramePermissions": [
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

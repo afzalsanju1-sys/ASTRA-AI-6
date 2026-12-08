@@ -1,0 +1,333 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and workspace preferences stored under split private path.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "photoURL": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "accessMode": {
+          "type": "string",
+          "enum": ["free_local", "free_cloud", "personal_key"]
+        },
+        "allowPaidFallback": {
+          "type": "boolean"
+        },
+        "defaultProvider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "defaultModelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ollamaEndpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "displayName",
+        "email",
+        "photoURL",
+        "theme",
+        "accessMode",
+        "allowPaidFallback",
+        "defaultProvider",
+        "defaultModelId",
+        "ollamaEndpoint",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ConversationDoc": {
+      "title": "ConversationDoc",
+      "description": "Synced conversation history belonging to a verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "provider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "modelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "messageCount": {
+          "type": "integer"
+        },
+        "messages": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "projectId",
+        "pinned",
+        "provider",
+        "modelId",
+        "messageCount",
+        "messages",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectDoc": {
+      "title": "ProjectDoc",
+      "description": "Workspace project folder with custom system instruction and default model.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "systemInstruction": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 4000
+        },
+        "defaultProvider": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "defaultModelId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "systemInstruction",
+        "defaultProvider",
+        "defaultModelId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LibraryAssetDoc": {
+      "title": "LibraryAssetDoc",
+      "description": "Indexed file and media asset metadata belonging to a verified user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "document", "code", "audio", "video"]
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "size": {
+          "type": "integer"
+        },
+        "textSnippet": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "conversationId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "source": {
+          "type": "string",
+          "enum": ["upload", "generated"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "kind",
+        "mimeType",
+        "size",
+        "textSnippet",
+        "conversationId",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResearchReportDoc": {
+      "title": "ResearchReportDoc",
+      "description": "Saved Deep Research session metadata and final report with terminal state protection.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "interactionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "query": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "completed", "failed"]
+        },
+        "reportText": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "interactionId",
+        "query",
+        "status",
+        "reportText",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/profile/{docId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private PII-isolated user profile document ('private')."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": { "$ref": "#/entities/ConversationDoc" },
+      "description": "User-owned AI conversations and bounded message history."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDoc" },
+      "description": "User-owned project folders and system prompts."
+    },
+    "/users/{userId}/library/{assetId}": {
+      "schema": { "$ref": "#/entities/LibraryAssetDoc" },
+      "description": "User-owned indexed document and media metadata."
+    },
+    "/users/{userId}/research/{researchId}": {
+      "schema": { "$ref": "#/entities/ResearchReportDoc" },
+      "description": "User-owned Deep Research reports and session records."
+    }
+  }
+}

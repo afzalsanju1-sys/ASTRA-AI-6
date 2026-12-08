@@ -1,0 +1,277 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Default-Deny Global Catch-All Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Phase 3: Hardened Global Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerified() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isImmutableOwnerAndCreatedAt() {
+      return incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    // Entity 1: UserProfile (/users/{userId}/profile/private)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'displayName', 'email', 'photoURL',
+          'theme', 'accessMode', 'allowPaidFallback',
+          'defaultProvider', 'defaultModelId', 'ollamaEndpoint',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'displayName', 'email', 'photoURL',
+          'theme', 'accessMode', 'allowPaidFallback',
+          'defaultProvider', 'defaultModelId', 'ollamaEndpoint',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.photoURL is string && data.photoURL.size() <= 500
+        && data.theme is string && data.theme in ['dark', 'light']
+        && data.accessMode is string && data.accessMode in ['free_local', 'free_cloud', 'personal_key']
+        && data.allowPaidFallback is bool
+        && data.defaultProvider is string && data.defaultProvider.size() >= 1 && data.defaultProvider.size() <= 40
+        && data.defaultModelId is string && data.defaultModelId.size() >= 1 && data.defaultModelId.size() <= 120
+        && data.ollamaEndpoint is string && data.ollamaEndpoint.size() >= 1 && data.ollamaEndpoint.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 2: ConversationDoc (/users/{userId}/conversations/{conversationId})
+    function isValidConversationDoc(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'projectId', 'pinned',
+          'provider', 'modelId', 'messageCount', 'messages',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'projectId', 'pinned',
+          'provider', 'modelId', 'messageCount', 'messages',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.projectId is string && data.projectId.size() <= 128
+        && data.pinned is bool
+        && data.provider is string && data.provider.size() >= 1 && data.provider.size() <= 40
+        && data.modelId is string && data.modelId.size() >= 1 && data.modelId.size() <= 120
+        && data.messageCount is int && data.messageCount >= 0 && data.messageCount <= 2000
+        && data.messages is list && data.messages.size() <= 120
+        && (data.messages.size() == 0 || data.messages[0] is map)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 3: ProjectDoc (/users/{userId}/projects/{projectId})
+    function isValidProjectDoc(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'description', 'systemInstruction',
+          'defaultProvider', 'defaultModelId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'description', 'systemInstruction',
+          'defaultProvider', 'defaultModelId', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 500
+        && data.systemInstruction is string && data.systemInstruction.size() <= 4000
+        && data.defaultProvider is string && data.defaultProvider.size() >= 1 && data.defaultProvider.size() <= 40
+        && data.defaultModelId is string && data.defaultModelId.size() >= 1 && data.defaultModelId.size() <= 120
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 4: LibraryAssetDoc (/users/{userId}/library/{assetId})
+    function isValidLibraryAssetDoc(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'kind', 'mimeType', 'size',
+          'textSnippet', 'conversationId', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'kind', 'mimeType', 'size',
+          'textSnippet', 'conversationId', 'source', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 200
+        && data.kind is string && data.kind in ['image', 'document', 'code', 'audio', 'video']
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 140
+        && data.size is int && data.size >= 0 && data.size <= 524288000
+        && data.textSnippet is string && data.textSnippet.size() <= 1000
+        && data.conversationId is string && data.conversationId.size() <= 128
+        && data.source is string && data.source in ['upload', 'generated']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Entity 5: ResearchReportDoc (/users/{userId}/research/{researchId})
+    function isValidResearchReportDoc(data, userId) {
+      return data.keys().hasAll([
+          'ownerId', 'interactionId', 'query', 'status',
+          'reportText', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'interactionId', 'query', 'status',
+          'reportText', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && data.ownerId == request.auth.uid && data.ownerId == userId
+        && data.interactionId is string && data.interactionId.size() >= 1 && data.interactionId.size() <= 200
+        && data.query is string && data.query.size() >= 1 && data.query.size() <= 2000
+        && data.status is string && data.status in ['in_progress', 'completed', 'failed']
+        && data.reportText is string && data.reportText.size() <= 80000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Collection Rules under /users/{userId}
+    match /users/{userId} {
+      allow get, delete: if false;
+      allow list: if false;
+      allow create, update: if false;
+
+      // Split PII Profile Collection
+      match /profile/{docId} {
+        allow get: if isValidId(userId) && docId == 'private' && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if false;
+        allow create: if isValidId(userId) && docId == 'private' && isOwner(userId)
+          && isValidUserProfile(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && docId == 'private' && isOwner(userId)
+          && isValidUserProfile(incoming(), userId)
+          && isImmutableOwnerAndCreatedAt()
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'displayName', 'photoURL', 'theme', 'accessMode',
+              'allowPaidFallback', 'defaultProvider', 'defaultModelId',
+              'ollamaEndpoint', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && docId == 'private' && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+
+      // Conversations Collection
+      match /conversations/{conversationId} {
+        allow get: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && isValidConversationDoc(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && isValidConversationDoc(incoming(), userId)
+          && isImmutableOwnerAndCreatedAt()
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'title', 'projectId', 'pinned', 'provider',
+              'modelId', 'messageCount', 'messages', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(conversationId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+
+      // Projects Collection
+      match /projects/{projectId} {
+        allow get: if isValidId(userId) && isValidId(projectId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(projectId) && isOwner(userId)
+          && isValidProjectDoc(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(projectId) && isOwner(userId)
+          && isValidProjectDoc(incoming(), userId)
+          && isImmutableOwnerAndCreatedAt()
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'description', 'systemInstruction',
+              'defaultProvider', 'defaultModelId', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(projectId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+
+      // Library Collection
+      match /library/{assetId} {
+        allow get: if isValidId(userId) && isValidId(assetId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assetId) && isOwner(userId)
+          && isValidLibraryAssetDoc(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(assetId) && isOwner(userId)
+          && isValidLibraryAssetDoc(incoming(), userId)
+          && isImmutableOwnerAndCreatedAt()
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'textSnippet', 'conversationId', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(assetId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+
+      // Deep Research Reports Collection (with terminal state lock)
+      match /research/{researchId} {
+        allow get: if isValidId(userId) && isValidId(researchId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+        allow list: if isValidId(userId) && isOwner(userId)
+          && existing().ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(researchId) && isOwner(userId)
+          && isValidResearchReportDoc(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(researchId) && isOwner(userId)
+          && isValidResearchReportDoc(incoming(), userId)
+          && isImmutableOwnerAndCreatedAt()
+          && existing().status == 'in_progress'
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'interactionId', 'status', 'reportText', 'updatedAt'
+            ])
+          );
+        allow delete: if isValidId(userId) && isValidId(researchId) && isOwner(userId)
+          && (resource == null || existing().ownerId == request.auth.uid);
+      }
+    }
+  }
+}
