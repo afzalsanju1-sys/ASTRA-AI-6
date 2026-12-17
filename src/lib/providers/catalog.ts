@@ -842,14 +842,23 @@ export function mergeDiscoveredModels(
 ): ModelDefinition[] {
   const existingMap = new Map(baseCatalog.map((m) => [`${m.provider}:${m.apiModelId}`, m]));
 
+  const discoveredSet = new Set(discoveredIds);
   const updated = baseCatalog.map((m) => {
     if (m.provider !== provider) return m;
-    if (discoveredIds.includes(m.apiModelId) && m.status === 'coming_soon') {
+    if (discoveredSet.has(m.apiModelId)) {
       return {
         ...m,
         status: 'active' as const,
         discoveredFromApi: true,
         statusNote: 'Discovered live via provider API.',
+      };
+    }
+    if (m.discoveredFromApi || m.status === 'active') {
+      return {
+        ...m,
+        status: 'unavailable' as const,
+        discoveredFromApi: false,
+        statusNote: 'Not returned by the latest provider API discovery. Run the connection test again to refresh availability.',
       };
     }
     return m;
