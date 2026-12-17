@@ -12,6 +12,8 @@ import type {
 
 export type AppRoute =
   | '/'
+  | '/apps'
+  | '/council'
   | '/models'
   | '/gpu-lab'
   | '/ollama'
@@ -29,6 +31,8 @@ export type AppRoute =
 
 export const VALID_ROUTES: AppRoute[] = [
   '/',
+  '/apps',
+  '/council',
   '/models',
   '/gpu-lab',
   '/ollama',
