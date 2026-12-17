@@ -123,15 +123,11 @@ export const CouncilView: React.FC<CouncilViewProps> = ({
       }
 
       const synthesisProvider = chosenTargets.find((target) => target.provider === synthesizer) ?? chosenTargets[0];
-      const synthesisModel = catalog.find((model) =>
-        model.provider === synthesisProvider.provider &&
-        model.apiModelId === synthesisProvider.modelId
-      );
       setPhase('synthesizing');
 
       const sourceMaterial = completed.map((item) =>
-        'PROVIDER: ' + item.provider + ' | MODEL: ' + item.modelName + '\\n' + item.content
-      ).join('\\n\\n--------------------\\n\\n');
+        'PROVIDER: ' + item.provider + ' | MODEL: ' + item.modelName + '\n' + item.content
+      ).join('\n\n--------------------\n\n');
 
       const synthesisResponse = await fetch('/api/chat/stream', {
         method: 'POST',
@@ -144,8 +140,8 @@ export const CouncilView: React.FC<CouncilViewProps> = ({
           modelId: synthesisProvider.modelId,
           messages: [{
             role: 'user',
-            content: 'Pertanyaan pengguna:\\n' + question + '\\n\\nJawaban panel AI:\\n' + sourceMaterial +
-              '\\n\\nBuat sintesis akhir yang netral: rangkum kesepakatan, perbedaan, hal yang belum pasti, lalu berikan rekomendasi jawaban terpadu. Jangan mengarang fakta yang tidak didukung jawaban panel.'
+            content: 'Pertanyaan pengguna:\n' + question + '\n\nJawaban panel AI:\n' + sourceMaterial +
+              '\n\nBuat sintesis akhir yang netral: rangkum kesepakatan, perbedaan, hal yang belum pasti, lalu berikan rekomendasi jawaban terpadu. Jangan mengarang fakta yang tidak didukung jawaban panel.'
           }],
           systemInstruction: 'You are the neutral moderator of ASTRA AI CLOUD AI Council. Analyze the model responses as evidence, distinguish agreement from disagreement, state uncertainty, and produce a useful synthesis in the user language. Do not claim that the models agree when they do not.',
           thinkingConfig: DEFAULT_THINKING,
@@ -165,7 +161,7 @@ export const CouncilView: React.FC<CouncilViewProps> = ({
         const chunk = await reader.read();
         if (chunk.done) break;
         buffer += decoder.decode(chunk.value, { stream: true });
-        const lines = buffer.split(/\\r?\\n/);
+        const lines = buffer.split(/\\r?\n/);
         buffer = lines.pop() || '';
         for (const line of lines) {
           if (!line.startsWith('data:')) continue;
