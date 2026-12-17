@@ -138,6 +138,20 @@ export const Sidebar: React.FC<SidebarProps> = ({
       },
     },
     {
+      id: 'apps',
+      label: 'Apps',
+      icon: <Sparkles className="w-4 h-4 shrink-0" />,
+      active: currentRoute === '/apps',
+      onClick: () => { onNavigate('/apps'); onCloseMobile(); },
+    },
+    {
+      id: 'ai-council',
+      label: 'AI Council',
+      icon: <Compass className="w-4 h-4 shrink-0" />,
+      active: currentRoute === '/council',
+      onClick: () => { onNavigate('/council'); onCloseMobile(); },
+    },
+    {
       id: 'models',
       label: 'AI Models',
       icon: <Sparkles className="w-4 h-4 shrink-0" />,
@@ -248,7 +262,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const sidebarContent = (
     <aside
-      aria-label="ASTRA AI 6 Sidebar Navigation"
+      aria-label="ASTRA AI CLOUD Sidebar Navigation"
       className="h-full w-[264px] bg-[#151515] border-r border-white/[0.06] flex flex-col select-none"
     >
       {/* Top Brand Header matching reference */}
@@ -265,7 +279,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             A6
           </span>
           <span className="font-display font-semibold text-[15px] tracking-tight text-white">
-            ASTRA AI 6
+            ASTRA AI CLOUD
           </span>
         </button>
 
