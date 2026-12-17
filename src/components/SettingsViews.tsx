@@ -456,8 +456,10 @@ export const SettingsViews: React.FC<SettingsViewsProps> = ({
             <div>
               <h1 className="text-2xl font-semibold text-white">API Provider Settings</h1>
               <p className="text-sm text-neutral-400 mt-1">
-                All paid provider calls run through the backend server. Keys are AES-256-GCM
-                encrypted in server memory, masked in UI, and never logged or exposed to the browser.
+                Provider requests run through the backend. BYOK keys are AES-256-GCM encrypted
+                in the current server process and masked in the UI. On Vercel serverless, process-local
+                keys are temporary and may not survive cold starts; use Vercel Environment Variables
+                until persistent credential storage is connected.
               </p>
             </div>
 
@@ -465,9 +467,9 @@ export const SettingsViews: React.FC<SettingsViewsProps> = ({
               <Shield className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
               <div>
                 <span className="font-medium text-white">Honest Tier Transparency: </span>
-                Cloud AI models are not universally free. Free Cloud mode restricts routing to
-                models with official free-tier quotas (such as Gemini 4 Hydrogen and Gemini 3.1
-                Flash Lite). Paid models require your own API key.
+                Cloud AI models are not universally free. Free-tier eligibility and quotas depend
+                on the exact model, provider, account, and region. ASTRA checks model IDs against the
+                connected provider API; paid usage still follows each provider's billing terms.
               </div>
             </div>
 
