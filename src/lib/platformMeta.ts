@@ -14,7 +14,7 @@ export const ASTRA_DEVELOPER_PROFILE: DeveloperProfile = {
   ageLabel: '18 tahun',
   role: 'CEO',
   company: 'ASTRA AI Studio',
-  platformName: 'ASTRA AI 6',
+  platformName: 'ASTRA AI CLOUD',
   tagline: 'One Interface. Every Intelligence.',
 };
 
