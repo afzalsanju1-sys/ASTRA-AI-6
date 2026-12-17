@@ -817,7 +817,19 @@ export const INITIAL_MODEL_CATALOG: ModelDefinition[] = [
       freeTierNote: '100% Free Local Inference via Ollama.',
     },
   },
-];
+].map((model) => {
+  // Static catalog entries are descriptions only until the connected provider confirms
+  // the exact model ID. This prevents stale or speculative models being called as live.
+  if (['openai', 'gemini', 'anthropic', 'deepseek', 'xai'].includes(model.provider) && model.status === 'active') {
+    return {
+      ...model,
+      status: 'unavailable' as const,
+      discoveredFromApi: false,
+      statusNote: 'Waiting for live model discovery from the provider API.',
+    };
+  }
+  return model;
+});
 
 export function isModelCallable(model: ModelDefinition | undefined): boolean {
   return Boolean(model && model.status === 'active');
