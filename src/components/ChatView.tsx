@@ -110,10 +110,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   const [compareMode, setCompareMode] = useState(false);
   const [compareTargets, setCompareTargets] = useState<
     Array<{ provider: CloudProviderId; modelId: string }>
-  >([
-    { provider: 'gemini', modelId: 'gemini-4-hydrogen' },
-    { provider: 'gemini', modelId: 'gemini-3.1-flash-lite' },
-  ]);
+  >([]);
 
   const [isGenerating, setIsGenerating] = useState(false);
   const [isThinkingActive, setIsThinkingActive] = useState(false);
@@ -142,6 +139,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
   useEffect(() => {
     setWebSearch(Boolean(initialWebSearch));
   }, [initialWebSearch, conversation.id]);
+
+  // Seed Compare AI from one genuinely discovered model per connected cloud provider.
+  useEffect(() => {
+    const discovered = CLOUD_LIST.flatMap((provider) => {
+      const model = catalog.find((item) =>
+        item.provider === provider && item.status === 'active' && item.discoveredFromApi
+      );
+      return model ? [{ provider, modelId: model.apiModelId }] : [];
+    }).slice(0, 4);
+    if (discovered.length >= 2) {
+      setCompareTargets((current) => current.length === 0 ? discovered : current);
+    }
+  }, [catalog]);
 
   useEffect(() => {
     const onDocClick = (e: MouseEvent) => {
@@ -1115,10 +1125,19 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 <button
                   type="button"
                   onClick={() =>
-                    setCompareTargets((prev) => [
-                      ...prev,
-                      { provider: 'openai', modelId: 'gpt-4.1-mini' },
-                    ])
+                    setCompareTargets((prev) => {
+                      const nextModel = CLOUD_LIST
+                        .map((provider) => catalog.find((model) =>
+                          model.provider === provider &&
+                          model.status === 'active' &&
+                          model.discoveredFromApi &&
+                          !prev.some((target) => target.provider === model.provider && target.modelId === model.apiModelId)
+                        ))
+                        .find(Boolean);
+                      return nextModel
+                        ? [...prev, { provider: nextModel.provider as CloudProviderId, modelId: nextModel.apiModelId }]
+                        : prev;
+                    })
                   }
                   className="text-xs text-blue-400 hover:text-blue-300"
                 >
