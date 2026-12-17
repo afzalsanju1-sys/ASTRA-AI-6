@@ -36,6 +36,8 @@ import type {
   ThinkingConfig,
 } from './src/lib/types';
 
+export const app = express();
+
 const PORT = Number(process.env.PORT || 3000);
 const CLOUD_PROVIDERS: CloudProviderId[] = ['gemini', 'openai', 'anthropic', 'xai', 'deepseek'];
 
@@ -76,11 +78,10 @@ function createServerGeminiClient(apiKey: string): GoogleGenAI {
 }
 
 async function startServer() {
-  const app = express();
   app.use(express.json({ limit: '45mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'astra-ai-6', timestamp: Date.now() });
+    res.json({ ok: true, service: 'astra-ai-cloud', timestamp: Date.now() });
   });
 
   app.get('/api/models', (_req, res) => {
@@ -1278,9 +1279,11 @@ async function startServer() {
     });
   }
 
-  server.listen(PORT, '0.0.0.0', () => {
-    console.log(`ASTRA AI 6 server running on http://0.0.0.0:${PORT}`);
-  });
+  if (!process.env.VERCEL) {
+    server.listen(PORT, '0.0.0.0', () => {
+      console.log(`ASTRA AI CLOUD server running on http://0.0.0.0:${PORT}`);
+    });
+  }
 }
 
 startServer();
