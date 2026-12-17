@@ -2,11 +2,11 @@
 <img width="1842" height="931" alt="image" src="https://github.com/user-attachments/assets/267dcbe9-d375-4ffc-bab0-a87ef6c3bd5c" />
 <img width="1847" height="943" alt="image" src="https://github.com/user-attachments/assets/aadf3241-1a49-494d-ac49-64325cc67614" />
 <img width="1827" height="929" alt="image" src="https://github.com/user-attachments/assets/240388d3-b881-482a-ac2c-a275af92da88" />
-# ASTRA AI 6
+# ASTRA AI CLOUD
 
 **Tagline:** *One Interface. Every Intelligence.*
 
-ASTRA AI 6 is a multi-provider AI workspace built with React 19, TypeScript, Tailwind CSS v4, and an Express + WebSocket backend proxy. It unifies cloud AI providers, browser-local WebGPU inference, and user-side Ollama models inside a single keyboard-accessible interface.
+ASTRA AI CLOUD is a multi-provider AI workspace built with React 19, TypeScript, Tailwind CSS v4, and an Express + WebSocket backend proxy. It unifies cloud AI providers, browser-local WebGPU inference, and user-side Ollama models inside a single keyboard-accessible interface.
 
 ## Core Architecture
 
@@ -74,3 +74,13 @@ ASTRA AI 6 is a multi-provider AI workspace built with React 19, TypeScript, Tai
   npm start
   ```
 - Configure `GEMINI_API_KEY` and `ASTRA_KEY_SECRET` (32+ char random secret) in your cloud environment variables before deploying. Never expose provider secrets with a `VITE_` prefix.
+
+
+## ASTRA AI CLOUD implementation notes
+
+- The mobile interface uses a black canvas, charcoal rounded cards, compact bottom navigation, and a dedicated Apps hub inspired by the supplied references.
+- AI Council runs parallel requests only against models discovered from the connected provider APIs, then asks one selected model to synthesize the successful responses. Missing provider responses are shown as errors, not fabricated.
+- Configure OpenAI, Gemini, DeepSeek, and Anthropic credentials in **Settings → API Providers**. Use **Test connection** to retrieve the provider's actual model list; unavailable or unverified models remain disabled.
+- This repository currently uses Firebase Authentication and Firestore synchronization. Supabase is not connected to this project yet, so this release does not claim Supabase-backed persistence or Row Level Security.
+- Set `ASTRA_KEY_SECRET` to a stable secret of at least 32 characters. The current BYOK vault is process-memory scoped; durable multi-instance credential storage should use a managed secret store before broad production use.
+- Vercel routes the Express API through `api/[...path].ts`; local development continues to use `npm run dev`.
