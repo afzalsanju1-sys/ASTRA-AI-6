@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Menu, PanelLeftOpen, KeyRound, ShieldCheck, Cpu, Languages, Compass } from 'lucide-react';
+import { Menu, PanelLeftOpen, KeyRound, ShieldCheck, Cpu, Languages, Compass, Home, Sparkles, Image as ImageIcon, Grid2X2 } from 'lucide-react';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { FirebaseProvider, useFirebase } from './contexts/FirebaseContext';
 import { Sidebar } from './components/Sidebar';
@@ -18,6 +18,8 @@ import { LiveTranslateView } from './components/LiveTranslateView';
 import { DocumentAnalysisView } from './components/DocumentAnalysisView';
 import { DeepResearchView } from './components/DeepResearchView';
 import { SmartSearchView } from './components/SmartSearchView';
+import { AppsHubView } from './components/AppsHubView';
+import { CouncilView } from './components/CouncilView';
 import { INITIAL_MODEL_CATALOG } from './lib/providers/catalog';
 import { getWebGPUChatModels } from './lib/gpu/presets';
 import {
@@ -578,6 +580,17 @@ function AstraWorkspace() {
 
         {/* Active Page View */}
         <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          {route === '/apps' && <AppsHubView onNavigate={navigate} />}
+
+          {route === '/council' && (
+            <CouncilView
+              sessionId={sessionId}
+              catalog={mergedCatalog}
+              providerStatuses={providerStatuses}
+              onNavigate={navigate}
+            />
+          )}
+
           {route === '/' && (
             <ChatView
               sessionId={sessionId}
@@ -730,6 +743,31 @@ function AstraWorkspace() {
             />
           )}
         </main>
+
+        <nav aria-label="Navigasi utama mobile" className="lg:hidden h-[68px] shrink-0 border-t border-white/[0.06] bg-[#090909] px-5 flex items-center justify-around pb-[env(safe-area-inset-bottom)]">
+          {[
+            { label: 'Beranda', route: '/' as AppRoute, icon: Home },
+            { label: 'Model', route: '/models' as AppRoute, icon: Sparkles },
+            { label: 'Gambar', route: '/images' as AppRoute, icon: ImageIcon },
+            { label: 'Aplikasi', route: '/apps' as AppRoute, icon: Grid2X2 },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = route === item.route || (item.route === '/apps' && route === '/council');
+            return (
+              <button
+                key={item.route}
+                type="button"
+                aria-label={item.label}
+                aria-current={active ? 'page' : undefined}
+                onClick={() => navigate(item.route)}
+                className={`flex h-11 min-w-14 flex-col items-center justify-center gap-1 rounded-full px-3 transition-colors ${active ? 'bg-[#242424] text-white' : 'text-neutral-500 hover:text-neutral-200'}`}
+              >
+                <Icon className="h-5 w-5" />
+                <span className="text-[9px]">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
       <VoiceLiveModal open={voiceModalOpen} onClose={() => setVoiceModalOpen(false)} />
