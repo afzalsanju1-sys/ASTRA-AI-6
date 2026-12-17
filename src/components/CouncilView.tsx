@@ -161,7 +161,7 @@ export const CouncilView: React.FC<CouncilViewProps> = ({
         const chunk = await reader.read();
         if (chunk.done) break;
         buffer += decoder.decode(chunk.value, { stream: true });
-        const lines = buffer.split(/\\r?\n/);
+        const lines = buffer.split(/\r?\n/);
         buffer = lines.pop() || '';
         for (const line of lines) {
           if (!line.startsWith('data:')) continue;
