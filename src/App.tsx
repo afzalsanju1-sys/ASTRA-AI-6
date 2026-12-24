@@ -466,7 +466,7 @@ function AstraWorkspace() {
   };
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#090909] text-neutral-100 flex">
+    <div className="h-screen w-screen overflow-hidden bg-black text-neutral-100 flex">
       <Sidebar
         currentRoute={route}
         conversations={conversations}
@@ -490,7 +490,7 @@ function AstraWorkspace() {
         onCloseMobile={() => setMobileSidebarOpen(false)}
       />
 
-      <div className="flex-1 min-w-0 flex flex-col h-full bg-[#090909]">
+      <div className="flex-1 min-w-0 flex flex-col h-full bg-black">
         {/* Minimal Top Header matching the reference layout */}
         <header className="h-14 px-3 sm:px-5 flex items-center justify-between border-b border-white/[0.06] shrink-0">
           <div className="flex items-center gap-2 min-w-0">
