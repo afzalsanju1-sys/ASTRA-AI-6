@@ -4,7 +4,33 @@ import type {
   ResponseLengthOption,
   ThinkingConfig,
   ThinkingLevelOption,
+  ReasoningTier,
 } from '../types';
+
+const REASONING_EFFORT_TO_PROVIDER_LEVEL: Record<ReasoningTier, ThinkingLevelOption> = {
+  mid: 'standard',
+  medium: 'deep',
+  high: 'advanced',
+  ultra: 'maximum',
+  extreme: 'maximum',
+};
+
+/** Map the five UI effort tiers to the closest supported provider level. */
+export function mapReasoningEffortToThinkingLevel(effort: ReasoningTier): ThinkingLevelOption {
+  return REASONING_EFFORT_TO_PROVIDER_LEVEL[effort];
+}
+
+/** Profile guides answer style; effort separately controls provider compute parameters. */
+export function buildReasoningProfileInstruction(profile: ReasoningTier): string {
+  const instructions: Record<ReasoningTier, string> = {
+    mid: 'Prioritize speed and direct answers. Avoid unnecessary elaboration; state uncertainty briefly.',
+    medium: 'Use balanced analysis, clear structure, and enough explanation to make the answer useful.',
+    high: 'Analyze assumptions, compare relevant alternatives, and explain important trade-offs before concluding.',
+    ultra: 'For complex tasks, break the problem into clear stages, check edge cases, and validate the result before answering.',
+    extreme: 'Use the most thorough response strategy appropriate to the task, examine edge cases, and clearly distinguish verified facts from assumptions. Do not add unnecessary verbosity to simple tasks.',
+  };
+  return instructions[profile];
+}
 
 export function buildLengthInstruction(length: ResponseLengthOption): string {
   switch (length) {
@@ -29,7 +55,9 @@ export function mapThinkingToProviderParams(
   const omittedParams: string[] = [];
   const notes: string[] = [];
 
-  const level: ThinkingLevelOption = config.level ?? 'auto';
+  const level: ThinkingLevelOption = config.reasoningEffort
+    ? mapReasoningEffortToThinkingLevel(config.reasoningEffort)
+    : (config.level ?? 'auto');
   const provider = model.provider;
 
   if (provider === 'gemini') {
