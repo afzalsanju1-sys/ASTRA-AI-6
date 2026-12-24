@@ -71,6 +71,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 }) => {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
 
   const pinnedChats = conversations.filter((c) => c.pinned);
   const recentChats = conversations.filter((c) => !c.pinned);
@@ -249,7 +250,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const sidebarContent = (
     <aside
       aria-label="ASTRA AI 6 Sidebar Navigation"
-      className="h-full w-[264px] bg-[#151515] border-r border-white/[0.06] flex flex-col select-none"
+      className="h-full w-[318px] max-w-[86vw] bg-[#080808] border-r border-white/[0.06] flex flex-col select-none"
     >
       {/* Top Brand Header matching reference */}
       <div className="h-14 px-3.5 flex items-center justify-between shrink-0">
@@ -365,14 +366,63 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Account & Mode Footer */}
-      <div className="p-2.5 border-t border-white/[0.06] space-y-2 shrink-0">
+      <div className="relative p-2.5 border-t border-white/[0.06] space-y-2 shrink-0">
+        {profileMenuOpen && (
+          <div role="menu" aria-label="Account menu" className="absolute bottom-full left-1 right-1 mb-2 rounded-2xl border border-white/10 bg-[#252525] shadow-2xl p-3 z-40">
+            <div className="flex items-center gap-2.5 px-2 py-2 mb-2 border-b border-white/10">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-semibold flex items-center justify-center">
+                {(firebaseUser?.displayName || guestDisplayName).slice(0, 2).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <div className="text-sm font-medium text-white truncate">{firebaseUser?.displayName || guestDisplayName}</div>
+                <div className="text-[11px] text-neutral-400">{firebaseUser ? 'Signed in' : 'Guest workspace'}</div>
+              </div>
+            </div>
+            {[
+              { label: 'Personalization', icon: <Settings className="w-4 h-4" />, route: '/settings' as const },
+              { label: 'Profile', icon: <CloudCheck className="w-4 h-4" />, route: '/settings' as const },
+              { label: 'Settings', icon: <Settings className="w-4 h-4" />, route: '/settings' as const },
+              { label: 'AI Providers & Keys', icon: <KeyRound className="w-4 h-4" />, route: '/settings/providers' as const },
+              { label: 'Usage', icon: <BarChart3 className="w-4 h-4" />, route: '/settings/usage' as const },
+            ].map((item) => (
+              <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  onNavigate(item.route);
+                  setProfileMenuOpen(false);
+                  onCloseMobile();
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-neutral-200 hover:bg-white/10 transition-colors text-left"
+              >
+                <span className="text-neutral-400">{item.icon}</span>
+                {item.label}
+              </button>
+            ))}
+            <div className="border-t border-white/10 mt-2 pt-2">
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setProfileMenuOpen(false);
+                  if (firebaseUser) onSignOut();
+                  else onSignInGoogle();
+                }}
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-neutral-200 hover:bg-white/10 transition-colors text-left"
+              >
+                {firebaseUser ? <LogOut className="w-4 h-4 text-neutral-400" /> : <LogIn className="w-4 h-4 text-neutral-400" />}
+                {firebaseUser ? 'Sign out' : 'Sign in with Google'}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="flex items-center justify-between px-2 py-1.5 rounded-xl hover:bg-white/[0.05] transition-colors">
           <button
             type="button"
-            onClick={() => {
-              onNavigate('/settings');
-              onCloseMobile();
-            }}
+            onClick={() => setProfileMenuOpen((value) => !value)}
+            aria-expanded={profileMenuOpen}
+            aria-haspopup="menu"
             className="flex items-center gap-2.5 min-w-0 text-left flex-1"
           >
             {firebaseUser?.photoURL ? (
@@ -414,26 +464,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <BarChart3 className="w-4 h-4" />
           </button>
         </div>
-
-        {firebaseUser ? (
-          <button
-            type="button"
-            onClick={onSignOut}
-            className="w-full py-1.5 px-3 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-neutral-200 transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <LogOut className="w-3.5 h-3.5 text-neutral-400" />
-            <span>Sign out ({firebaseUser.email?.split('@')[0] || 'Google'})</span>
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={onSignInGoogle}
-            className="w-full py-1.5 px-3 rounded-full bg-white text-[#090909] hover:bg-neutral-200 text-xs font-semibold transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap"
-          >
-            <LogIn className="w-3.5 h-3.5" />
-            <span>Sign in with Google</span>
-          </button>
-        )}
 
         <button
           type="button"
