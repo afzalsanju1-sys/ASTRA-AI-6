@@ -58,6 +58,8 @@ import {
 import { ASTRA_DEVELOPER_PROFILE, buildAstraSystemInstruction } from '../lib/platformMeta';
 import { detectDocumentMimeType, isBinaryOfficeOrPdf } from '../lib/ai/multimodalUtils';
 import { ThinkingMenu } from './ThinkingMenu';
+import { TokenPreview } from './TokenPreview';
+import { buildReasoningProfileInstruction } from '../lib/providers/thinking';
 
 interface ChatViewProps {
   sessionId: string;
@@ -382,7 +384,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             messages: [
               {
                 role: 'system' as const,
-                content: buildAstraSystemInstruction(activeProject?.systemInstruction),
+                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
               },
               ...baseMessages.map((m) => ({
                 role: m.role,
@@ -602,7 +604,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             messages: [
               {
                 role: 'system' as const,
-                content: buildAstraSystemInstruction(activeProject?.systemInstruction),
+                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
               },
               ...baseMessages
                 .filter((m) => m.role === 'user' || m.role === 'assistant' || m.role === 'system')
@@ -719,7 +721,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             content: m.content,
             attachments: m.attachments,
           })),
-          systemInstruction: buildAstraSystemInstruction(activeProject?.systemInstruction),
+          systemInstruction: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
           thinkingConfig: conversation.thinkingConfig,
           tools: {
             webSearch,
@@ -1460,6 +1462,13 @@ export const ChatView: React.FC<ChatViewProps> = ({
         </div>
       </div>
 
+      <TokenPreview
+        draft={input}
+        history={conversation.messages}
+        attachments={attachments}
+        model={activeModel}
+        config={conversation.thinkingConfig}
+      />
       {statusNotice && (
         <div className="mt-2 text-center text-xs text-neutral-400">{statusNotice}</div>
       )}
@@ -1467,7 +1476,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
   );
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-[#090909]">
+    <div className="flex-1 flex flex-col min-h-0 bg-black">
       {/* Empty Welcome Screen matching reference */}
       {isEmpty ? (
         <div className="flex-1 flex flex-col items-center justify-center px-4 pb-12">
@@ -1477,7 +1486,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
                 {ASTRA_DEVELOPER_PROFILE.platformName} · {ASTRA_DEVELOPER_PROFILE.tagline}
               </p>
               <h1 className="text-[28px] sm:text-[34px] font-semibold tracking-tight text-white text-balance">
-                What&apos;s on your mind today?
+                Mulai dari mana?
               </h1>
               <p className="text-[11px] text-neutral-500">
                 Developed by <span className="text-neutral-300">{ASTRA_DEVELOPER_PROFILE.name}</span>{' '}
