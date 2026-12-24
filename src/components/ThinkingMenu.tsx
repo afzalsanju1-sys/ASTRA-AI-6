@@ -5,6 +5,7 @@ import type {
   ReasoningTier,
   ResponseLengthOption,
   ThinkingConfig,
+  ThinkingLevelOption,
 } from '../lib/types';
 import {
   buildReasoningProfileInstruction,
@@ -26,6 +27,16 @@ const TIERS: Array<{ value: ReasoningTier; label: string; description: string }>
   { value: 'extreme', label: 'Extreme', description: 'Strategi paling menyeluruh yang didukung model.' },
 ];
 
+function legacyLevelToTier(level: ThinkingLevelOption): ReasoningTier {
+  switch (level) {
+    case 'standard': return 'mid';
+    case 'deep': return 'medium';
+    case 'advanced': return 'high';
+    case 'maximum': return 'ultra';
+    default: return 'medium';
+  }
+}
+
 const PROVIDER_EFFORT_NOTE =
   'Provider dapat membatasi tingkat maksimum. Ultra dan Extreme akan dipetakan ke level tertinggi yang benar-benar didukung model.';
 
@@ -33,7 +44,7 @@ export const ThinkingMenu: React.FC<ThinkingMenuProps> = ({ config, activeModel,
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const profile = config.reasoningProfile ?? 'medium';
-  const effort = config.reasoningEffort ?? 'medium';
+  const effort = config.reasoningEffort ?? legacyLevelToTier(config.level);
   const mappedPreview = activeModel ? mapThinkingToProviderParams(activeModel, {
     ...config,
     level: mapReasoningEffortToThinkingLevel(effort),
@@ -92,7 +103,7 @@ export const ThinkingMenu: React.FC<ThinkingMenuProps> = ({ config, activeModel,
                   key={tier.value}
                   type="button"
                   aria-pressed={profile === tier.value}
-                  onClick={() => onChange({ ...config, reasoningProfile: tier.value })}
+                  onClick={() => onChange({ ...config, reasoningProfile: tier.value, reasoningEffort: effort, level: mapReasoningEffortToThinkingLevel(effort) })}
                   className={`rounded-lg px-1 py-2 text-[10px] sm:text-[11px] font-medium transition-colors ${
                     profile === tier.value
                       ? 'bg-blue-600 text-white'
