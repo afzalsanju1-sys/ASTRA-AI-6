@@ -86,7 +86,9 @@ export const DEFAULT_PREFERENCES: UserPreferences = {
   defaultProvider: 'gemini',
   defaultModelId: 'gemini-4-hydrogen',
   defaultThinking: {
-    level: 'auto',
+    level: 'deep',
+    reasoningProfile: 'medium',
+    reasoningEffort: 'medium',
     responseLength: 'balanced',
     streaming: true,
   },
