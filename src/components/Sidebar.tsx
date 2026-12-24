@@ -9,6 +9,7 @@ import {
   Globe,
   Plug,
   Settings,
+  KeyRound,
   Server,
   Sparkles,
   PanelLeftClose,
