@@ -20,6 +20,8 @@ export type ThinkingLevelOption =
   | 'advanced'
   | 'maximum';
 
+export type ReasoningTier = 'mid' | 'medium' | 'high' | 'ultra' | 'extreme';
+
 export type ResponseLengthOption = 'concise' | 'balanced' | 'detailed';
 
 export type SmartRouterGoal =
@@ -69,6 +71,10 @@ export interface ModelDefinition {
 
 export interface ThinkingConfig {
   level: ThinkingLevelOption;
+  /** User-facing reasoning profile; shapes response strategy independently of provider effort. */
+  reasoningProfile?: ReasoningTier;
+  /** Requested compute/reasoning effort; mapped to the selected provider's supported levels. */
+  reasoningEffort?: ReasoningTier;
   responseLength: ResponseLengthOption;
   temperature?: number;
   contextWindow?: number;
