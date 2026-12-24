@@ -384,7 +384,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             messages: [
               {
                 role: 'system' as const,
-                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
+                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\n\n'),
               },
               ...baseMessages.map((m) => ({
                 role: m.role,
@@ -604,7 +604,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             messages: [
               {
                 role: 'system' as const,
-                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
+                content: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\n\n'),
               },
               ...baseMessages
                 .filter((m) => m.role === 'user' || m.role === 'assistant' || m.role === 'system')
@@ -721,7 +721,7 @@ export const ChatView: React.FC<ChatViewProps> = ({
             content: m.content,
             attachments: m.attachments,
           })),
-          systemInstruction: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\\n\\n'),
+          systemInstruction: [buildAstraSystemInstruction(activeProject?.systemInstruction), buildReasoningProfileInstruction(conversation.thinkingConfig.reasoningProfile ?? 'medium')].join('\n\n'),
           thinkingConfig: conversation.thinkingConfig,
           tools: {
             webSearch,
