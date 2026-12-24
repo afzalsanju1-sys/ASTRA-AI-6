@@ -94,7 +94,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   }> = [
     {
       id: 'new-chat',
-      label: 'New Chat',
+      label: 'Obrolan baru',
       icon: <SquarePen className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/' && conversations.find((c) => c.id === activeConversationId)?.messages.length === 0,
       onClick: () => {
@@ -104,14 +104,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'search-chats',
-      label: 'Search Chats',
+      label: 'Cari obrolan',
       icon: <Search className="w-4 h-4 shrink-0" />,
       active: searchOpen,
       onClick: () => setSearchOpen(true),
     },
     {
       id: 'images',
-      label: 'Images',
+      label: 'Gambar',
       icon: <ImageIcon className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/images',
       onClick: () => {
@@ -121,7 +121,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'projects',
-      label: 'Projects',
+      label: 'Proyek',
       icon: <FolderKanban className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/projects',
       onClick: () => {
@@ -131,7 +131,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'library',
-      label: 'Library',
+      label: 'Pustaka',
       icon: <BookOpen className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/library',
       onClick: () => {
@@ -141,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'models',
-      label: 'AI Models',
+      label: 'Model AI',
       icon: <Sparkles className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/models',
       onClick: () => {
@@ -151,7 +151,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'web-search',
-      label: 'Web Search',
+      label: 'Cari di web',
       icon: <Globe className="w-4 h-4 shrink-0" />,
       active: false,
       onClick: () => {
@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'plugins',
-      label: 'Plugins',
+      label: 'Plugin',
       icon: <Plug className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/plugins',
       onClick: () => {
@@ -171,7 +171,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'settings',
-      label: 'Settings',
+      label: 'Pengaturan',
       icon: <Settings className="w-4 h-4 shrink-0" />,
       active: currentRoute.startsWith('/settings'),
       onClick: () => {
@@ -181,7 +181,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
     {
       id: 'ollama',
-      label: 'Ollama Local AI',
+      label: 'Ollama AI Lokal',
       icon: <Server className="w-4 h-4 shrink-0" />,
       active: currentRoute === '/ollama',
       onClick: () => {
@@ -316,7 +316,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {pinnedChats.length > 0 && (
           <div>
             <div className="px-3 mb-1.5 text-[11px] font-medium text-neutral-500">
-              Pinned
+              Disematkan
             </div>
             <div className="space-y-0.5">
               {pinnedChats.map((chat) => (
@@ -339,11 +339,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
         <div>
           <div className="px-3 mb-1.5 text-[11px] font-medium text-neutral-500">
-            Recent Chats
+            Terbaru
           </div>
           {recentChats.length === 0 ? (
             <div className="px-3 py-2 text-xs text-neutral-500">
-              No recent conversations yet.
+              Belum ada percakapan terbaru.
             </div>
           ) : (
             <div className="space-y-0.5">
@@ -382,7 +382,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             {[
               { label: 'Personalization', icon: <Settings className="w-4 h-4" />, route: '/settings' as const },
               { label: 'Profile', icon: <CloudCheck className="w-4 h-4" />, route: '/settings' as const },
-              { label: 'Settings', icon: <Settings className="w-4 h-4" />, route: '/settings' as const },
+              { label: 'Pengaturan', icon: <Settings className="w-4 h-4" />, route: '/settings' as const },
               { label: 'AI Providers & Keys', icon: <KeyRound className="w-4 h-4" />, route: '/settings/providers' as const },
               { label: 'Usage', icon: <BarChart3 className="w-4 h-4" />, route: '/settings/usage' as const },
             ].map((item) => (
@@ -474,7 +474,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }}
           className="w-full py-1.5 px-3 rounded-full border border-white/15 bg-white/[0.03] hover:bg-white/[0.08] text-xs font-medium text-neutral-200 transition-colors whitespace-nowrap"
         >
-          Manage AI Providers & Keys
+          Kelola Provider AI & API Keys
         </button>
 
         <button
